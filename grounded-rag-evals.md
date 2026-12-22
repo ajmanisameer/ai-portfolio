@@ -6,6 +6,23 @@ A retrieval-backed question-answering system over US federal and state tax publi
 
 RAG answers in a regulated domain fail quietly. The answer reads confident and the number is wrong. For a tax question, a wrong figure is not a cosmetic bug, it is the whole product failing. The hard part is not retrieval, it is trust: never state a dollar amount, rate, or date that no current source backs, and know honestly how often the system is right.
 
+## The pipeline
+
+```mermaid
+flowchart LR
+    Q[Question] --> R[Hybrid retrieval<br/>dense + lexical, RRF]
+    R --> J[Jurisdiction filter<br/>at query layer]
+    J --> G[Answer generation]
+    G --> V{Grounding guard<br/>every number checked<br/>against cited source}
+    V -->|all grounded| OUT[Answer + citations]
+    V -->|unsupported figure| RG[Regenerate once]
+    RG --> V
+    V -->|still unsupported| REF[Refuse]
+
+    C[(Corpus: 160k+ chunks<br/>50+ jurisdictions<br/>pgvector + HNSW)] -.-> R
+    E[[Held-out eval<br/>live-sourced ground truth<br/>5-axis judge + Wilson CI]] -.-> G
+```
+
 ## What I built
 
 - **Corpus:** 160k+ chunks across 50+ jurisdictions, ingested in disciplined waves, each wave frozen with a snapshot and an eval before the next.

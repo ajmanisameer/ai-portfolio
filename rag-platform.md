@@ -4,6 +4,23 @@
 
 Most RAG products are built once, for one corpus. I wanted the opposite: a single retrieval engine that generalizes across domains by swapping the corpus, not rewriting the code.
 
+## The shape of it
+
+```mermaid
+flowchart TD
+    T[Tax copilot] --> ENG
+    M[Medicare copilot] --> ENG
+    S[Social Security copilot] --> ENG
+    A[Finance-education academy] --> ENG
+
+    subgraph ENG[One retrieval engine]
+      Q[Query] --> ISO[Isolation filter<br/>track + country] --> RET[Semantic retrieval]
+    end
+
+    RET --> STORE[(Shared vector store<br/>Supabase / pgvector<br/>one corpus per domain)]
+    EVAL[[Retrieval-eval harness<br/>source, scores, gap per question]] -.-> RET
+```
+
 ## What I built
 
 One retrieval engine and one vector store behind:
